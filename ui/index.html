@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --teal: #1a7a6e;
+      --teal-dark: #145f55;
+      --teal-light: #e8f5f3;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-700: #334155;
+      --gray-900: #0f172a;
+      --white: #ffffff;
+      --red: #e53935;
+      --shadow-lg: 0 20px 60px rgba(0, 0, 0, .18);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: 'Inter', sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: linear-gradient(135deg, #022c22 0%, #064e3b 50%, #047857 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    .page-bg {
+      display: none;
+    }
+
+    .topbar {
+      width: 100%;
+      height: 60px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 30px;
+      background: rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 10;
+    }
+
+    .logo {
+      color: #f8fafc;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .nav-link {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: all 0.3s;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .overlay {
+      display: none;
+    }
+
+    .modal {
+      position: relative;
+      z-index: 10;
+      width: 96%;
+      max-width: 1200px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      margin-top: 80px;
+      color: #fff;
+    }
+
+    .modal-header {
+      padding: 24px 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .modal-header h2 {
+      font-size: 22px;
+      color: #fff;
+    }
+
+    .modal-body {
+      display: flex;
+      gap: 28px;
+      padding: 28px;
+      overflow-y: auto;
+    }
+
+    .col-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .col-right {
+      flex: 0 0 35%;
+      min-width: 260px;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .field-group {
+      margin-bottom: 22px;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6ee7b7;
+    }
+
+    .required {
+      color: var(--red);
+    }
+
+    .field-textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      font-family: var(--font);
+      font-size: 13px;
+      resize: none;
+      outline: none;
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    .field-textarea:focus,
+    .field-input:focus {
+      border-color: #6ee7b7;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      font-family: var(--font);
+      font-size: 13px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    .field-hint {
+      margin-top: 7px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .select-wrapper {
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .error-field {
+      border-color: #ef4444 !important;
+      background: rgba(239, 68, 68, 0.1) !important;
+    }
+
+    .error-text {
+      color: #fca5a5;
+      font-size: 11px;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    .field-select {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: none;
+      color: #fff;
+      color-scheme: dark;
+    }
+
+    .field-select option {
+      background: #064e3b;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 22px 0;
+    }
+
+    .phone-mockup {
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 480px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .phone-topbar {
+      background: rgba(6, 78, 59, 0.8);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .phone-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .phone-icons {
+      display: flex;
+      gap: 14px;
+    }
+
+    .phone-body {
+      flex: 1;
+      background: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-empty {
+      margin: auto;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 12px;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 6px 12px;
+      border-radius: 12px;
+    }
+
+    .phone-footer {
+      background: rgba(6, 78, 59, 0.8);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .phone-input-bar {
+      flex: 1;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+    }
+
+    .bubble {
+      background: #056162;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border-top-left-radius: 0;
+      font-size: 13.5px;
+      line-height: 1.4;
+      align-self: flex-start;
+      max-width: 85%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+    }
+
+    .bubble strong {
+      font-weight: 600;
+    }
+
+    .bubble-time {
+      text-align: right;
+      margin-top: 6px;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .modal-footer {
+      padding: 20px 28px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: flex-end;
+      gap: 16px;
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--teal);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-cancel {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    @media(max-width:780px) {
+      .modal-body {
+        flex-direction: column;
+      }
+
+      .col-right {
+        width: 100%;
+      }
+    }
+
+    .review-modal {
+      position: fixed;
+      z-index: 30;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(.95);
+      background: rgba(6, 78, 59, 0.95);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border-radius: 16px;
+      width: min(540px, 96vw);
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all .25s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .review-modal.active {
+      opacity: 1;
+      pointer-events: all;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .review-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .review-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .review-table td:first-child {
+      font-weight: 600;
+      color: #94a3b8;
+      width: 35%;
+    }
+
+    .review-table td:last-child {
+      color: #f8fafc;
+    }
+
+    .tag-valid {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: rgba(22, 163, 74, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .review-numbers {
+      max-height: 80px;
+      overflow-y: auto;
+      font-size: 11px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      padding: 8px;
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 100;
+      background: linear-gradient(135deg, #059669, #047857);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all .3s;
+      max-width: 320px;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success {
+      border-left: 4px solid #25d366;
+    }
+
+    .btn-schedule {
+      border: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      padding: 10px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar" style="display:flex; align-items:center; justify-content:space-between;">
+    <div style="display:flex; align-items:center; gap:16px;">
+      <img src="/static/akanksha_logo.png" alt="Logo" style="height: 36px; width: auto; object-fit: contain;">
+      <span class="logo" style="margin: 0;">AKANKSHA CATERERS</span>
+    </div>
+    <a href="/logs" class="nav-link">View Logs →</a>
+  </div>
+
+  <div class="page-bg"></div>
+  <div class="overlay"></div>
+
+  <div class="modal active">
+    <div class="modal-header">
+      <h2>Send WhatsApp Message</h2>
+    </div>
+    <div class="modal-body">
+      <div class="col-left">
+        <div class="section-label">To</div>
+        <div class="field-group">
+          <label class="field-label">
+            Mobile Numbers
+            <span class="required">*</span>
+          </label>
+          <textarea id="mobileNumbers" class="field-textarea" rows="4" placeholder="989XXXXX10,979XXXXX70"></textarea>
+          <div class="field-hint">
+            Enter comma separated mobile numbers
+            with country code excluding "+91"
+          </div>
+          <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+            <label for="csvFileInput" class="btn-cancel"
+              style="padding: 6px 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; border-radius: var(--radius-sm);">
+              📁 Upload CSV
+            </label>
+            <input type="file" id="csvFileInput" accept=".csv" style="display: none;" />
+            <span id="csvFileName"
+              style="font-size: 12px; color: rgba(255,255,255,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">No
+              file chosen</span>
+          </div>
+        </div>
+        <div class="section-divider"></div>
+        <div class="field-group">
+          <div class="section-label">
+            From
+          </div>
+          <div
+            style="padding: 12px; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; background: rgba(255, 255, 255, 0.05); color: #fff; font-size: 13px; font-family: var(--font);"
+            id="senderNumberDisplay">
+            Loading...
+          </div>
+          <input type="hidden" id="senderNumber" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">
+            Select Template
+            <span class="required">*</span>
+          </label>
+          <div class="select-wrapper">
+            <select id="templateSelect" class="field-select" onchange="updateTemplatePreview()">
+              <option value="">Choose a template...</option>
+            </select>
+          </div>
+          <div class="field-hint">
+            Select a template to send to recipients.
+          </div>
+        </div>
+        <div id="dynamicVariablesContainer" style="display: none; margin-bottom: 22px;">
+          <div id="variablesForm"></div>
+        </div>
+      </div>
+      <div class="col-right">
+        <div class="section-label">
+          Message Preview
+        </div>
+        <div class="phone-mockup">
+          <div class="phone-topbar">
+            <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+              <div class="phone-avatar">
+                <img src="/static/akanksha_logo.png" alt="Akanksha Caterers"
+                  style="width: 100%; height: 100%; object-fit: contain; padding: 4px; border-radius: 50%;" />
+              </div>
+              <div>
+                <div style="font-size: 14px; font-weight: 600; color: #fff; line-height: 1.2;">Akanksha Caterers</div>
+              </div>
+            </div>
+            <div class="phone-icons">
+              <span>📹</span>
+              <span>📞</span>
+              <span>⋮</span>
+            </div>
+          </div>
+          <div class="phone-body" id="phoneBody">
+            <div class="preview-empty">
+              Select a template to preview
+            </div>
+          </div>
+          <div class="phone-footer">
+            <span>😊</span>
+            <div class="phone-input-bar"></div>
+            <span>📎</span>
+            <span>📷</span>
+            <span>🎙️</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="alert('Cancelled')">
+        Cancel
+      </button>
+      <button class="btn-schedule" onclick="doReview()">
+        Review &amp; Send
+      </button>
+    </div>
+  </div>
+  <div class="review-modal" id="revModal">
+    <div class="modal-header">
+      <h2>Review & Confirm</h2>
+    </div>
+    <div style="padding:24px" id="revBody"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeRev()">
+        Back
+      </button>
+      <button class="btn-schedule" onclick="doSchedule()">
+        Send Now
+      </button>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/app.js?v=2.0.0"></script>
+</body>
+
+</html>

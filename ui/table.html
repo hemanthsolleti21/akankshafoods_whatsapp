@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Message List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --teal: #1a7a6e;
+      --teal-dark: #145f55;
+      --font: 'Inter', sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: linear-gradient(135deg, #022c22 0%, #064e3b 50%, #047857 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 80px 16px 40px;
+    }
+
+    .topbar {
+      width: 100%;
+      height: 60px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 30px;
+      background: rgba(0, 0, 0, .22);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+      z-index: 100;
+    }
+
+    .logo {
+      color: #f8fafc;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .nav-link {
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, .1);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, .15);
+      transition: all .3s;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, .2);
+    }
+
+    /* ── Main card ── */
+    .container {
+      width: 99%;
+      max-width: none;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, .06);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .4);
+      overflow: hidden;
+      color: #fff;
+    }
+
+    /* ── Header ── */
+    .header-section {
+      padding: 16px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-section h2 {
+      font-size: 17px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      background: rgba(255, 255, 255, .08);
+      color: rgba(255, 255, 255, .7);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      font-family: var(--font);
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+
+    /* ── Filters row ── */
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      padding: 12px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+      background: rgba(0, 0, 0, .1);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .filter-group label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      color: #94a3b8;
+    }
+
+    .filter-input {
+      background: rgba(0, 0, 0, .3);
+      border: 1px solid rgba(255, 255, 255, .15);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: var(--font);
+    }
+
+    input[type="date"].filter-input::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+
+    select.filter-input option {
+      background: #064e3b;
+    }
+
+    .btn {
+      padding: 7px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: opacity .2s;
+      font-family: var(--font);
+      align-self: flex-end;
+    }
+
+    .btn:hover {
+      opacity: .85;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, .1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, .15);
+    }
+
+    /* ── Summary strip ── */
+    .summary-strip {
+      display: flex;
+      gap: 0;
+      background: rgba(0, 0, 0, .18);
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+      overflow-x: auto;
+    }
+
+    .sum-item {
+      flex: 1;
+      min-width: 90px;
+      padding: 10px 14px;
+      text-align: center;
+      border-right: 1px solid rgba(255, 255, 255, .06);
+    }
+
+    .sum-item:last-child {
+      border-right: none;
+    }
+
+    .sum-val {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .sum-lbl {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .col-total {
+      color: #e2e8f0;
+    }
+
+    .col-delivered {
+      color: #4ade80;
+    }
+
+    .col-read {
+      color: #60a5fa;
+    }
+
+    .col-failed {
+      color: #f87171;
+    }
+
+    .col-submitted {
+      color: #fbbf24;
+    }
+
+    .col-marketing {
+      color: #c084fc;
+    }
+
+    .col-utility {
+      color: #38bdf8;
+    }
+
+    .col-auth {
+      color: #fb923c;
+    }
+
+    .col-credit {
+      color: #34d399;
+    }
+
+    /* ── Table ── */
+    .table-container {
+      overflow-x: auto;
+      overflow-y: auto;
+      flex: 1;
+      max-height: 65vh;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th {
+      background: #0a3d2e;
+      color: #cbd5e1;
+      padding: 11px 14px;
+      text-align: left;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, .08);
+    }
+
+    .data-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, .04);
+      color: rgba(255, 255, 255, .9);
+      white-space: nowrap;
+    }
+
+    .data-table tbody tr:hover {
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .b-submitted {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .b-delivered {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .b-read {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .b-failed {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .b-hold {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .b-info {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .b-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .b-error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .num-cell {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .muted {
+      color: rgba(255, 255, 255, .35);
+    }
+
+    /* empty / loading */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: rgba(255, 255, 255, .35);
+      font-size: 14px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, .25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* count pill */
+    .count-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, .12);
+      border-radius: 20px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    /* pagination */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      padding: 14px 24px;
+      border-top: 1px solid rgba(255, 255, 255, .06);
+    }
+
+    .page-btn {
+      padding: 5px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, .15);
+      background: rgba(255, 255, 255, .07);
+      color: #e2e8f0;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: all .2s;
+    }
+
+    .page-btn:hover,
+    .page-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    .page-btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    .page-info {
+      font-size: 12px;
+      color: #94a3b8;
+      padding: 0 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <img src="/static/akanksha_logo.png" alt="Logo" style="height:36px;width:auto;object-fit:contain;">
+      <span class="logo">AKANKSHA CATERERS</span>
+    </div>
+    <a href="/" class="nav-link">← Back to Home</a>
+  </div>
+
+  <div class="container">
+
+    <div class="header-section">
+      <h2>📋 Message List <span class="count-pill" id="rowCount">0</span></h2>
+      <button class="btn btn-ghost" onclick="loadMessages()">↻ Refresh</button>
+    </div>
+
+    <div class="filters" id="filtersBar">
+      <div class="filter-group">
+        <label>Template (contains)</label>
+        <input type="text" class="filter-input" id="f-msg-template" placeholder="e.g. order_accepted"
+          style="min-width:160px;" oninput="debounceLoad()">
+      </div>
+
+      <div class="filter-group" style="flex-direction:row;align-items:center;gap:12px;margin-left:auto;">
+        <label
+          style="display:flex;align-items:center;gap:4px;color:#e2e8f0;font-size:13px;text-transform:none;letter-spacing:0;cursor:pointer;">
+          <input type="radio" name="log_type" value="billable" onchange="loadMessages()"
+            style="accent-color:var(--teal);"> Billable Logs
+        </label>
+        <label
+          style="display:flex;align-items:center;gap:4px;color:#e2e8f0;font-size:13px;text-transform:none;letter-spacing:0;cursor:pointer;">
+          <input type="radio" name="log_type" value="failed" onchange="loadMessages()"
+            style="accent-color:var(--teal);"> Failed Logs
+        </label>
+        <label
+          style="display:flex;align-items:center;gap:4px;color:#e2e8f0;font-size:13px;text-transform:none;letter-spacing:0;cursor:pointer;">
+          <input type="radio" name="log_type" value="all" onchange="loadMessages()" checked
+            style="accent-color:var(--teal);"> All Logs
+        </label>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="data-table">
+        <thead id="tableHead"></thead>
+        <tbody id="logsTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="pagination" id="paginationBar" style="display:none;"></div>
+
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let currentTab = 'messages';
+
+    function todayISO() { return new Date().toISOString().slice(0, 10); }
+    function weekAgoISO() { return new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10); }
+
+    function setLoading(msg) {
+      $('logsTableBody').innerHTML =
+        `<tr><td colspan="99" style="text-align:center;padding:32px;color:rgba(255,255,255,.4);">
+           <span class="spinner"></span>${msg}
+         </td></tr>`;
+      $('rowCount').textContent = '…';
+    }
+
+    function setCount(n) { $('rowCount').textContent = n; }
+
+    function badgeForStatus(st) {
+      const s = (st || '').toLowerCase();
+      if (s === 'submitted') return 'b-submitted';
+      if (s === 'delivered') return 'b-delivered';
+      if (s === 'read') return 'b-read';
+      if (s === 'failed') return 'b-failed';
+      if (s === 'hold') return 'b-hold';
+      if (s === 'warning') return 'b-warning';
+      if (s === 'error') return 'b-error';
+      return 'b-info';
+    }
+
+    let _debounce;
+    function debounceLoad() {
+      clearTimeout(_debounce);
+      _debounce = setTimeout(() => loadMessages(1), 400);
+    }
+
+    let currentPage = 1;
+    const PAGE_SIZE = 100;
+
+    async function loadMessages(page) {
+      if (page) currentPage = page;
+      setLoading('Loading logs…');
+
+      const logType = document.querySelector('input[name="log_type"]:checked').value;
+      const template = ($('f-msg-template') || {}).value || '';
+
+      let url = `/api/logs/messages?page=${currentPage}&page_size=${PAGE_SIZE}`;
+      if (template) url += `&template=${encodeURIComponent(template)}`;
+      if (logType === 'failed') url += `&log_type=failed`;
+
+      try {
+        const resp = await fetch(url).then(r => r.json());
+        let rows = resp.data || [];
+
+        if (logType === 'billable') {
+          rows = rows.filter(r => !['failed', 'unknown', 'error'].includes((r.status || '').toLowerCase()));
+        }
+
+        $('tableHead').innerHTML = `
+          <tr>
+            <th>#</th>
+            <th>Date &amp; Time</th>
+            <th>Sender (WA No.)</th>
+            <th>Template</th>
+            <th>Recipient</th>
+            <th>Delivery Report</th>
+            <th>Sent At</th>
+            <th>Delivered At</th>
+            <th>Price</th>
+          </tr>`;
+
+        const tbody = $('logsTableBody');
+        tbody.innerHTML = '';
+        setCount(resp.total || 0);
+
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="8" class="empty-state">
+            📭 No message logs yet.
+          </td></tr>`;
+          renderPagination(resp);
+          return;
+        }
+
+        const offset = (currentPage - 1) * PAGE_SIZE;
+        rows.forEach((r, i) => {
+          const tr = document.createElement('tr');
+          const bCls = badgeForStatus(r.status);
+          tr.innerHTML = `
+            <td class="muted num-cell">${offset + i + 1}</td>
+            <td>${r.timestamp}</td>
+            <td>${r.sender || '–'}</td>
+            <td style="color:#93c5fd;">${r.template || '<span class="muted">–</span>'}</td>
+            <td>${r.recipient ? r.recipient.replace(/^\+?91/, '') : '–'}</td>
+            <td><span class="badge ${bCls}">${r.status}</span></td>
+            <td class="muted">${r.sent_at || '–'}</td>
+            <td class="muted">${r.delivered_at || '–'}</td>
+            <td class="num-cell" style="color:#34d399;">${r.price > 0 ? r.price.toFixed(3) : '<span class="muted">–</span>'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        renderPagination(resp);
+      } catch (e) {
+        $('logsTableBody').innerHTML = `<tr><td colspan="8" class="empty-state">❌ ${e.message}</td></tr>`;
+      }
+    }
+
+    function renderPagination(resp) {
+      const bar = $('paginationBar');
+      if (!resp || resp.total_pages <= 1) { bar.style.display = 'none'; return; }
+      bar.style.display = 'flex';
+      const p = resp.page, total = resp.total_pages;
+
+      let html = `<button class="page-btn" onclick="loadMessages(${p - 1})" ${p === 1 ? 'disabled' : ''}>‹</button>`;
+
+      let start = Math.max(1, p - 2), end = Math.min(total, p + 2);
+      for (let i = start; i <= end; i++) {
+        html += `<button class="page-btn ${i === p ? 'active' : ''}" onclick="loadMessages(${i})">${i}</button>`;
+      }
+
+      html += `<button class="page-btn" onclick="loadMessages(${p + 1})" ${p === total ? 'disabled' : ''}>›</button>`;
+      html += `<span class="page-info">Page ${p} of ${total} &nbsp;·&nbsp; ${resp.total.toLocaleString()} total</span>`;
+      bar.innerHTML = html;
+    }
+
+    loadMessages(1);
+  </script>
